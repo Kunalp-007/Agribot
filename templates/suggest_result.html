@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="suggest-result-wrapper">
+  <div class="suggest-header">
+    <h2>🌾 Best Crops for Your Conditions</h2>
+    <p>AI-powered recommendation based on your inputs (NPK hidden).</p>
+  </div>
+
+  <div class="suggest-result-panel">
+    <h3 class="top-title">🌱 Top Recommended Crops</h3>
+
+    <div class="top-crop-list">
+      {% for crop, score in suggestions %}
+      <div class="crop-card">
+        <div class="crop-icon">🌿</div>
+        <div class="crop-info">
+          <h4>{{ crop }}</h4>
+          <p>Suitability Score: <strong>{{ score }}%</strong></p>
+          <div class="score-bar">
+            <div class="score-fill" style="width: {{ score }}%;"></div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <h3 class="graph-title">📊 Comparison Chart</h3>
+    <div class="chart-container">
+      <canvas id="cropChart"></canvas>
+    </div>
+
+    <div class="back-section">
+      <a class="back-btn" href="{{ url_for('suggest') }}">⬅ Try New Inputs</a>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  // This receives suggestions_json from backend
+  const suggestions = {{ suggestions_json | tojson }};
+  const labels = suggestions.map(x => x.crop);
+  const values = suggestions.map(x => x.score);
+
+  const ctx = document.getElementById('cropChart');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: "Crop Suitability (%)",
+        data: values,
+        backgroundColor: labels.map(() => "rgba(46,125,50,0.85)"),
+        borderColor: labels.map(() => "#174b1b"),
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: { y: { beginAtZero: true, max: 100 } }
+    }
+  });
+</script>
+{% endblock %}

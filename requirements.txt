@@ -1,0 +1,14 @@
+flask
+pymongo
+werkzeug
+pillow
+numpy
+opencv-python
+scikit-learn
+pandas
+matplotlib
+requests
+googletrans==4.0.0rc1
+beautifulsoup4
+xgboost
+lightgbm

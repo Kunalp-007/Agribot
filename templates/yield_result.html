@@ -1,0 +1,252 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="yield-wrapper">
+
+    <!-- HEADER -->
+    <div class="yield-header">
+        <h2>🌾 Yield Prediction Result</h2>
+        <p>Your personalised crop yield analysis powered by AgriBot AI.</p>
+    </div>
+
+    <!-- MAIN CARD -->
+    <div class="yield-card">
+
+        <!-- MAIN VALUE -->
+        <div class="yield-main-block">
+            <h3>Predicted Yield</h3>
+
+            <p class="yield-value">
+                <span class="number">{{ prediction.ensemble_pred }}</span>
+                <span class="unit">tons / hectare</span>
+            </p>
+
+            <div class="yield-progress">
+                <div class="yield-progress-fill" style="width: {{ prediction.ensemble_pred * 10 }}%;"></div>
+            </div>
+
+            <p class="yield-note">Based on ensemble learning using RandomForest, Linear Regression & Gradient Boosting.</p>
+        </div>
+
+        <!-- MODEL CONTRIBUTIONS -->
+        <div class="yield-contribution">
+            <h3>📊 Model Contribution Breakdown</h3>
+
+            {% if prediction.models %}
+                <div class="model-bars">
+                    {% for name, value in prediction.models.items() %}
+                    <div class="model-row">
+                        <div class="model-label">{{ name }}</div>
+                        <div class="model-bar">
+                            <div class="model-fill" style="width: {{ value * 10 }}%;"></div>
+                        </div>
+                        <div class="model-value">{{ value }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="no-data">No model data available</p>
+            {% endif %}
+        </div>
+
+        <!-- TREND CHART -->
+        <div class="yield-chart-block">
+            <h3>📈 Yield Trend Simulation</h3>
+            <p class="chart-caption">Simulated projection based on rainfall changes ±20%</p>
+
+            <canvas id="yieldTrendChart"></canvas>
+        </div>
+
+        <!-- RECOMMENDED FERTILIZERS -->
+        <div class="fert-block">
+            <h3>🌱 Recommended Fertilizer Plan</h3>
+
+            <ul class="fert-list">
+                <li>✔ Apply **Balanced NPK (10-26-26 or 20-20-20)** based on soil report.</li>
+                <li>✔ Use **organic compost (2–3 tons/hectare)** to improve soil structure.</li>
+                <li>✔ Add **bio-fertilizers** like Azospirillum / Rhizobium for nitrogen fixation.</li>
+                <li>✔ Split fertilizer into 3 stages: Basal, Mid-growth & Pre-flowering.</li>
+                <li>✔ Use micronutrients: Zinc, Boron & Magnesium if deficiency signs appear.</li>
+            </ul>
+        </div>
+
+        <!-- BACK BTN -->
+        <div class="back-section">
+            <a href="{{ url_for('dashboard') }}" class="back-btn">← Back to Dashboard</a>
+        </div>
+
+    </div>
+</div>
+
+
+<!-- CHART.JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+    const baseYield = parseFloat("{{ prediction.ensemble_pred }}");
+
+    const rainFactors = [0.8, 0.9, 1.0, 1.1, 1.2];
+    const simulatedYields = rainFactors.map(f => (baseYield * f).toFixed(2));
+
+    new Chart(document.getElementById('yieldTrendChart'), {
+        type: 'line',
+        data: {
+            labels: ["-20%", "-10%", "Normal", "+10%", "+20%"],
+            datasets: [{
+                label: "Projected Yield (tons/ha)",
+                data: simulatedYields,
+                fill: true,
+                tension: 0.3,
+                backgroundColor: "rgba(67,160,71,0.25)",
+                borderColor: "#2e7d32",
+                borderWidth: 3,
+                pointBackgroundColor: "#1b5e20",
+                pointRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+});
+</script>
+
+
+<!-- ============== STYLING ============== -->
+<style>
+
+.yield-wrapper {
+    max-width: 980px;
+    margin: 2rem auto;
+    animation: fadeInUp 0.8s ease;
+}
+
+/* Header */
+.yield-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+.yield-header h2 {
+    font-size: 2.7rem;
+    color: #1b5e20;
+    font-weight: 800;
+}
+.yield-header p {
+    color: #33691e;
+    font-size: 1.15rem;
+}
+
+/* Card */
+.yield-card {
+    background: rgba(255,255,255,0.85);
+    padding: 2.5rem;
+    border-radius: 22px;
+    box-shadow: 0 15px 30px rgba(56,142,60,0.25);
+    backdrop-filter: blur(10px);
+}
+
+/* Yield Block */
+.yield-main-block { text-align: center; }
+.yield-value {
+    font-size: 2.8rem;
+    color: #2e7d32;
+    font-weight: 800;
+}
+.yield-progress {
+    height: 12px;
+    background: #dcedc8;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 1rem 0;
+}
+.yield-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #66bb6a, #1b5e20);
+    transition: width 1.2s ease;
+}
+
+/* Model bars */
+.model-row {
+    display: flex;
+    align-items: center;
+    margin: 10px 0;
+}
+.model-label {
+    width: 150px;
+    font-weight: 600;
+    color: #1b5e20;
+}
+.model-bar {
+    flex: 1;
+    background: #e8f5e9;
+    height: 10px;
+    border-radius: 10px;
+    margin: 0 12px;
+}
+.model-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #81c784, #388e3c);
+    border-radius: 10px;
+    transition: width 1s ease;
+}
+.model-value {
+    width: 60px;
+    color: #33691e;
+    text-align: right;
+}
+
+/* Trend Chart */
+.yield-chart-block {
+    margin-top: 1.8rem;
+}
+#yieldTrendChart {
+    background: white;
+    padding: 1rem;
+    border-radius: 18px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+/* Fertilizer */
+.fert-block {
+    margin-top: 2rem;
+}
+.fert-list li {
+    background: #f1f8e9;
+    padding: 10px 12px;
+    border-radius: 12px;
+    margin-bottom: 8px;
+    color: #1b5e20;
+    font-weight: 500;
+}
+
+/* Back Button */
+.back-btn {
+    margin-top: 2rem;
+    display: inline-block;
+    padding: 12px 18px;
+    background: #43a047;
+    color: white;
+    border-radius: 12px;
+    font-weight: 700;
+}
+.back-btn:hover {
+    background: #2e7d32;
+}
+
+/* Animation */
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+
+{% endblock %}

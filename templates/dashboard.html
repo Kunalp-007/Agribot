@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="dashboard-container">
+
+  <!-- Header Section -->
+  <div class="dashboard-header">
+    <h2>🌱 Welcome back, <span>{{ session.get('name') }}</span>!</h2>
+    <p>Empowering your farm with smart predictions and live insights 🌾</p>
+  </div>
+
+  <!-- Stats Summary Section -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <h3>🌿 Total Scans</h3>
+      <p>{{ recent|length if recent else 0 }}</p>
+    </div>
+
+    <div class="stat-card">
+      <h3>📈 Detected Diseases</h3>
+      <p>{{ recent|length if recent else 0 }}</p>
+    </div>
+
+    <div class="stat-card weather-card">
+      <h3>☁️ Weather</h3>
+      {% if weather %}
+        <p class="weather-location">{{ weather['location'] }}</p>
+        <p class="weather-temp">{{ weather['temp'] }}°C</p>
+        <p class="weather-desc">{{ weather['condition'] }}</p>
+      {% else %}
+        <p>Fetching weather data...</p>
+      {% endif %}
+    </div>
+
+    <div class="stat-card">
+      <h3>💧 Soil Condition</h3>
+      <p>{{ soil.status if soil else "Healthy" }}</p>
+    </div>
+  </div>
+
+  <!-- Daily Tip -->
+  <div class="daily-tip">
+    <h4>🌾 Today's Insight</h4>
+    <p>{{ daily_fact }}</p>
+  </div>
+
+  <!-- Recent Scans -->
+  <section class="recent-section">
+    <h3>🧠 Recent Disease Scans</h3>
+    {% if recent %}
+      <div class="recent-grid">
+        {% for e in recent %}
+          <div class="recent-card">
+            <div class="scan-top">
+              <h4>{{ e.disease_detected }}</h4>
+              <span class="confidence">{{ e.confidence }}%</span>
+            </div>
+            <p class="timestamp">{{ e.timestamp }}</p>
+            <a class="view-btn" href="{{ e.image_path }}" target="_blank">🖼️ View Image</a>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="no-history">No scan history yet 🌿</p>
+    {% endif %}
+  </section>
+
+  <!-- 🔥 Recent Crop Suggestions -->
+<section class="recent-section">
+    <h3>🌾 Recent Crop Suggestions</h3>
+
+    {% if recent_suggestions %}
+        <div class="recent-grid">
+
+            {% for item in recent_suggestions %}
+            <div class="recent-card">
+                <h4>🌱 Suggested Crops</h4>
+
+                <p class="timestamp">{{ item.timestamp }}</p>
+
+                <ul>
+                    {% for res in item.results %}
+                        <li>
+                            <strong>{{ res.crop }}</strong> — {{ res.score }}%
+                        </li>
+                    {% endfor %}
+                </ul>
+
+                <div class="inputs">
+                    <p><strong>State:</strong> {{ item.inputs.state }}</p>
+                    <p><strong>Season:</strong> {{ item.inputs.season }}</p>
+                    <p><strong>Soil:</strong> {{ item.inputs.soil }}</p>
+                </div>
+            </div>
+            {% endfor %}
+
+        </div>
+    {% else %}
+        <p class="no-history">No crop suggestion history yet 🌿</p>
+    {% endif %}
+</section>
+
+
+  <!-- Quick Links -->
+  <div class="quick-links">
+    <h3 class="quick-title">🚀 Quick Actions</h3>
+
+    <div class="quick-grid">
+
+        <a href="{{ url_for('detect') }}" class="quick-card">
+            <div class="quick-icon">🧬</div>
+            <h4>Disease Detection</h4>
+            <p>Scan plant leaves and detect diseases instantly.</p>
+        </a>
+
+        <a href="{{ url_for('suggest') }}" class="quick-card">
+            <div class="quick-icon">🌾</div>
+            <h4>Crop Suggestion</h4>
+            <p>Find the best crop for your soil, state & season.</p>
+        </a>
+
+        <a href="{{ url_for('yield_page') }}" class="quick-card">
+            <div class="quick-icon">📊</div>
+            <h4>Yield Prediction</h4>
+            <p>Predict crop yield using smart AI models.</p>
+        </a>
+
+        <a href="{{ url_for('logout') }}" class="quick-card logout-card">
+            <div class="quick-icon">🚪</div>
+            <h4>Logout</h4>
+            <p>Exit your AgriBot dashboard securely.</p>
+        </a>
+
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  if ("geolocation" in navigator) {
+    navigator.geolocation.getCurrentPosition(pos => {
+      let lat = pos.coords.latitude;
+      let lon = pos.coords.longitude;
+
+      fetch("/get_weather", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lat: lat, lon: lon })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (!data.error) {
+          document.querySelector(".weather-card").innerHTML = `
+            <h3>☁️ Weather</h3>
+            <p class="weather-location">${data.location}</p>
+            <p class="weather-temp">${data.temp}°C</p>
+            <p class="weather-desc">${data.condition}</p>
+          `;
+        }
+      });
+    });
+  }
+});
+</script>
+
+{% endblock %}

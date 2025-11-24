@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="suggest-form-container">
+  <div class="suggest-form-card">
+
+    <h2 class="suggest-form-title">🌾 Smart Crop Suggestion</h2>
+    <p class="suggest-form-subtitle">Enter your farm details for AI-powered crop suggestions (NPK hidden).</p>
+
+    <form method="post" class="suggest-form">
+
+      <div class="form-group">
+        <label>State</label>
+        <input name="state" placeholder="e.g., Madhya Pradesh" required>
+      </div>
+
+      <div class="form-group">
+        <label>Season</label>
+        <select name="season" required>
+          <option value="kharif">Kharif</option>
+          <option value="rabi">Rabi</option>
+          <option value="zaid">Zaid</option>
+          <option value="summer">Summer</option>
+          <option value="winter">Winter</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Soil Type</label>
+        <select name="soil" required>
+          <option value="alluvial">Alluvial</option>
+          <option value="black">Black</option>
+          <option value="red">Red</option>
+          <option value="laterite">Laterite</option>
+          <option value="sandy">Sandy</option>
+          <option value="clay">Clay</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Field Size</label>
+        <div style="display:flex; gap:8px;">
+          <input name="field_size" type="number" step="0.01" placeholder="e.g., 2.5" required style="flex:1;">
+          <select name="field_unit" style="width:120px;">
+            <option value="acres">Acres</option>
+            <option value="hectares">Hectares</option>
+          </select>
+        </div>
+        <small style="color:#556b2f; display:block; margin-top:6px;">
+          Choose unit. You can change it in settings later.
+        </small>
+      </div>
+
+      <button class="suggest-btn" type="submit">🌱 Get Suggestions</button>
+    </form>
+
+  </div>
+</div>
+{% endblock %}

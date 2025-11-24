@@ -1,0 +1,241 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="result-wrapper">
+
+    <!-- HEADER -->
+    <div class="result-header">
+        <h2>🧬 Disease Diagnosis Report</h2>
+        <p>Your leaf image has been analysed using AI-powered disease detection.</p>
+    </div>
+
+    <!-- MAIN CARD -->
+    <div class="result-card">
+
+        <!-- LEFT COLUMN: Image -->
+        <div class="result-image-box">
+            <img src="{{ record.image_path }}" alt="Uploaded Leaf">
+        </div>
+
+        <!-- RIGHT COLUMN: Information -->
+        <div class="result-info-box">
+
+            <!-- INPUT CROP -->
+            <div class="crop-box">
+                <h4>🌿 Crop Scanned:</h4>
+                <p class="crop-name">{{ record.crop_name }}</p>
+            </div>
+
+            <!-- MAIN DISEASE -->
+            <h3 class="result-title">
+                🔬 Detected Disease:
+                <span class="highlight">{{ record.disease_detected }}</span>
+            </h3>
+
+            <p class="confidence-text">
+                Confidence:
+                <strong>{{ record.confidence }}%</strong>
+            </p>
+
+            <div class="confidence-bar">
+                <div class="confidence-fill" style="width: {{ record.confidence }}%;"></div>
+            </div>
+
+            <!-- TOP 3 -->
+            <h4 class="sub-title">📊 Top 3 Possible Diseases</h4>
+            <div class="top3-container">
+                {% for d in record.top3 %}
+                <div class="top3-card">
+                    <h5>{{ d.disease }}</h5>
+                    <p>{{ d.confidence }}%</p>
+                    <div class="bar-box">
+                        <div class="bar-fill" style="width: {{ d.confidence }}%;"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- ABOUT -->
+            <h4 class="sub-title">🧠 About This Disease</h4>
+            <p class="about-text">{{ record.details.about }}</p>
+
+            <!-- REMEDIES -->
+            <h4 class="sub-title">🌱 Recommended Remedies</h4>
+            <ul class="remedy-list">
+                {% for r in record.details.remedies %}
+                <li>✔ {{ r }}</li>
+                {% endfor %}
+            </ul>
+
+            <a href="{{ url_for('dashboard') }}" class="back-btn">← Back to Dashboard</a>
+        </div>
+
+    </div>
+
+</div>
+
+<style>
+
+/* WRAPPER */
+.result-wrapper {
+    max-width: 1200px;
+    margin: 2rem auto;
+    animation: fadeIn 0.9s ease;
+}
+
+/* HEADER */
+.result-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+.result-header h2 {
+    font-size: 2.6rem;
+    color: #1b5e20;
+    font-weight: 800;
+}
+.result-header p {
+    color: #4a6a2e;
+    font-size: 1.1rem;
+}
+
+/* MAIN CARD */
+.result-card {
+    display: flex;
+    gap: 2rem;
+    padding: 2.2rem;
+    border-radius: 25px;
+    background: rgba(255,255,255,0.45);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 12px 35px rgba(56,142,60,0.2);
+    animation: slideUp 0.8s ease;
+}
+
+/* IMAGE BOX */
+.result-image-box img {
+    width: 360px;
+    height: auto;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    animation: imagePop 1s ease;
+}
+
+/* INFO COLUMN */
+.result-info-box {
+    flex: 1;
+    padding-right: 1rem;
+}
+
+/* CROP NAME */
+.crop-box {
+    background: #e8f5e9;
+    padding: 0.8rem 1rem;
+    border-radius: 12px;
+    margin-bottom: 1.2rem;
+    box-shadow: 0 4px 12px rgba(76,175,80,0.15);
+}
+.crop-name {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #1b5e20;
+}
+
+/* MAIN DISEASE */
+.result-title {
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: #1b5e20;
+}
+.highlight {
+    color: #2e7d32;
+    font-weight: 900;
+}
+
+/* CONFIDENCE BAR */
+.confidence-text {
+    color: #33691e;
+    margin-top: 5px;
+}
+.confidence-bar {
+    width: 100%;
+    height: 12px;
+    background: #dcedc8;
+    border-radius: 10px;
+    margin: 10px 0 20px;
+}
+.confidence-fill {
+    height: 100%;
+    background: linear-gradient(90deg,#66bb6a,#2e7d32);
+    border-radius: 10px;
+    transition: width 1s ease;
+}
+
+/* TOP3 */
+.top3-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.top3-card {
+    background: #f1f8e9;
+    padding: 0.9rem 1rem;
+    border-radius: 14px;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+}
+.top3-card h5 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #1b5e20;
+}
+.top3-card p {
+    margin: 2px 0 5px;
+    font-weight: 600;
+    color: #388e3c;
+}
+.bar-box {
+    height: 8px;
+    background: #dcedc8;
+    border-radius: 10px;
+}
+.bar-fill {
+    height: 100%;
+    background: #4caf50;
+    border-radius: 10px;
+    transition: width 1s ease;
+}
+
+/* REMEDY LIST */
+.remedy-list li {
+    background: #e8f5e9;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #1b5e20;
+}
+
+/* BACK BUTTON */
+.back-btn {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 12px 20px;
+    background: #43a047;
+    color: white;
+    border-radius: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: 0.3s;
+}
+.back-btn:hover {
+    background: #1b5e20;
+    transform: translateY(-3px);
+}
+
+/* ANIMATIONS */
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes imagePop { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+</style>
+
+{% endblock %}

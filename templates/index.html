@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="hero-content">
+        <h1 class="hero-title">🌱 AgriBot</h1>
+        <p class="hero-tagline">Your AI-powered smart farming companion — designed to boost yield, fight crop diseases, and guide farmers to success.</p>
+
+        <div class="hero-buttons">
+            {% if not session.get('user_id') %}
+                <a href="{{ url_for('login') }}" class="hero-btn primary">Login</a>
+                <a href="{{ url_for('register') }}" class="hero-btn secondary">Register</a>
+            {% else %}
+                <a href="{{ url_for('dashboard') }}" class="hero-btn primary">Go to Dashboard</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<section class="features-section">
+    <h2 class="section-title">🚀 Why AgriBot?</h2>
+    <div class="features-grid">
+
+        <div class="feature-card">
+            <span class="feature-icon">🧬</span>
+            <h3>Disease Detection</h3>
+            <p>AI models detect plant diseases instantly using your leaf image. Save crops before it’s too late.</p>
+        </div>
+
+        <div class="feature-card">
+            <span class="feature-icon">📊</span>
+            <h3>Yield Prediction</h3>
+            <p>Smart algorithms predict crop yield based on soil, rainfall, fertilizers, and state.</p>
+        </div>
+
+        <div class="feature-card">
+            <span class="feature-icon">🌾</span>
+            <h3>Crop Suggestions</h3>
+            <p>Know which crop grows best in your region, season, and soil type for maximum profit.</p>
+        </div>
+
+        <div class="feature-card">
+            <span class="feature-icon">🌦️</span>
+            <h3>Live Weather Updates</h3>
+            <p>Uses GPS-based weather updates to give accurate farming advice based on real-time conditions.</p>
+        </div>
+    </div>
+</section>
+
+<!-- About Section -->
+<section class="about-section">
+    <div class="about-card">
+        <h2>🌍 About AgriBot</h2>
+        <p>
+            AgriBot is designed to empower farmers with the power of AI.  
+            From detecting diseases early, predicting yields, giving crop suggestions,  
+            to tracking weather — everything is in one smart dashboard.
+        </p>
+        <p>
+            Whether you're a small farmer or managing large fields, AgriBot helps you  
+            make smarter decisions, increase profits, and reduce risks.
+        </p>
+    </div>
+</section>
+
+{% endblock %}

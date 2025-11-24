@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="auth-container">
+  <div class="auth-card">
+    <h2 class="auth-title">🌾 Create Your AgriBot Account</h2>
+    <p class="auth-subtitle">Join the green revolution — smarter farming starts here</p>
+
+    <form method="post" class="auth-form">
+      <div class="form-group">
+        <label for="name">Full Name</label>
+        <input name="name" id="name" type="text" placeholder="Enter your name" required>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input name="email" id="email" type="email" placeholder="Enter your email" required>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input name="password" id="password" type="password" placeholder="Create a strong password" required>
+      </div>
+
+      <div class="form-group">
+        <label for="language">Preferred Language</label>
+        <select name="language" id="language" required>
+          <option value="en">English</option>
+          <option value="hi">Hindi</option>
+        </select>
+      </div>
+
+      <button type="submit" class="auth-btn">Register</button>
+    </form>
+
+    <p class="auth-footer">
+      Already have an account? 🌿 <a href="{{ url_for('login') }}">Login here</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

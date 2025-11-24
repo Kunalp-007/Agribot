@@ -1,0 +1,1 @@
+Put your models in models/: disease_model.h5, rf_model.pkl, nb_model.pkl, yield_rf.pkl, yield_gb.pkl, yield_xgb.pkl, labels.json. Set env vars OPENWEATHER_API_KEY, MONGO_URI, DATA_GOV_RESOURCE_ID as needed.

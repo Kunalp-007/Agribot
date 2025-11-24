@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="yield-form-container">
+  <div class="yield-form-card">
+    <h2 class="yield-form-title">🌿 Yield Prediction</h2>
+    <p class="yield-form-subtitle">Enter your crop and environmental details to estimate the yield</p>
+
+    <form method="post" class="yield-form">
+      <div class="form-group">
+        <label for="crop">Crop</label>
+        <input name="crop" id="crop" type="text" placeholder="e.g., Rice, Wheat, Maize" required>
+      </div>
+
+      <div class="form-group">
+        <label for="state">State</label>
+        <input name="state" id="state" type="text" placeholder="Enter your state or region">
+      </div>
+
+      <div class="form-group">
+        <label for="rainfall">Rainfall (mm)</label>
+        <input name="rainfall" id="rainfall" type="number" placeholder="e.g., 1200" step="any">
+      </div>
+
+      <div class="form-group">
+        <label for="fertilizer">Fertilizer (kg)</label>
+        <input name="fertilizer" id="fertilizer" type="number" placeholder="e.g., 80" step="any">
+      </div>
+
+      <button type="submit" class="predict-btn">🌾 Predict Yield</button>
+    </form>
+
+    <div class="back-section">
+      <a href="{{ url_for('dashboard') }}" class="back-btn">← Back to Dashboard</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="detect-container">
+  <div class="detect-card">
+
+    <h2 class="detect-title">🧬 Crop Disease Detection</h2>
+    <p class="detect-subtitle">Upload or drag & drop a leaf image for instant AI detection 🌱</p>
+
+    <form method="post" enctype="multipart/form-data" class="detect-form">
+
+      <div class="form-group">
+        <label for="crop">Crop Name</label>
+       <div class="big-input-box">
+  <input name="crop" id="crop"
+         placeholder="🌱 Enter crop name (Tomato, Potato, Cotton...)">
+</div>
+
+       
+
+      <div class="form-group">
+        <label for="image">Upload Leaf Image</label>
+
+        <div id="drop-area" class="upload-box"
+             onclick="document.getElementById('image').click()">
+          <p id="drop-text">📷 Drag & drop an image here, or click to browse</p>
+          <img id="preview" style="display:none;" />
+        </div>
+
+        <input type="file" name="image" id="image" accept="image/*"
+               required hidden onchange="previewImage(event)">
+      </div>
+
+      <button class="detect-btn big-detect-btn" type="submit">
+  🔍 Analyze Crop
+</button>
+
+    </form>
+
+  </div>
+</div>
+
+<script>
+// --- Image Preview ---
+function previewImage(event) {
+  const file = event.target.files[0];
+  const preview = document.getElementById("preview");
+  const dropText = document.getElementById("drop-text");
+
+  if (file) {
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = "block";
+    preview.style.maxWidth = "200px";
+    preview.style.marginTop = "10px";
+    preview.style.borderRadius = "10px";
+    dropText.style.display = "none";
+  }
+}
+
+// --- Drag & Drop Handler ---
+let dropArea = document.getElementById("drop-area");
+
+// Prevent default behaviors
+["dragenter", "dragover", "dragleave", "drop"].forEach(event => {
+  dropArea.addEventListener(event, e => e.preventDefault(), false);
+  document.body.addEventListener(event, e => e.preventDefault(), false);
+});
+
+// Highlight on drag
+["dragenter", "dragover"].forEach(event => {
+  dropArea.addEventListener(event, () => {
+    dropArea.classList.add("highlight");
+  }, false);
+});
+
+// Remove highlight
+["dragleave", "drop"].forEach(event => {
+  dropArea.addEventListener(event, () => {
+    dropArea.classList.remove("highlight");
+  }, false);
+});
+
+// Handle dropped files
+dropArea.addEventListener("drop", event => {
+  let file = event.dataTransfer.files[0];
+
+  if (file && file.type.startsWith("image/")) {
+    document.getElementById("image").files = event.dataTransfer.files;
+    previewImage({ target: { files: [file] } });
+  }
+});
+</script>
+
+{% endblock %}
